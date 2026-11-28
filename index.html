@@ -141,7 +141,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .prop-list::-webkit-scrollbar{display:none;}
 .prop-card{background:var(--bg2);border:.5px solid var(--bdr);border-radius:var(--r);margin-bottom:12px;overflow:hidden;cursor:pointer;}
 .prop-card:active{transform:scale(.99);}
-.prop-banner{height:90px;background:linear-gradient(135deg,var(--bg3),var(--bg4));display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.prop-banner{height:130px;background:linear-gradient(135deg,var(--bg3),var(--bg4));display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
 .prop-banner-tag{position:absolute;top:10px;left:10px;background:var(--gold);color:#0f0f1a;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.3px;}
 .prop-body{padding:14px;}
 .prop-name{font-size:16px;font-weight:700;color:var(--text);margin-bottom:3px;}
@@ -545,6 +545,15 @@ function fmtTs(ts){if(!ts)return'';const d=ts.toDate?ts.toDate():new Date(ts);re
 function setSyncDot(state){const dot=document.getElementById('sync-dot');dot.className='sync-dot'+(state==='on'?'':state==='syncing'?' syncing':' off');}
 
 const propIcons={Residential:'🏢',Commercial:'🏬',Villa:'🏡',Plot:'🗺️',Studio:'🎨'};
+// Turns whatever link was pasted into a direct image URL and wraps it safely for CSS
+function imgBg(u){
+  u=(u||'').trim();
+  if(!u)return '';
+  const m=u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*?id=([^&#]+)/);
+  if(m)u='https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000';
+  u=u.replace(/'/g,'%27').replace(/"/g,'%22').replace(/\(/g,'%28').replace(/\)/g,'%29');
+  return "background:url('"+u+"') center/cover no-repeat";
+}
 
 // ── PIN DOTS ──
 window.updPinDots=function(){const v=document.getElementById('l-pin').value;for(let i=0;i<4;i++)document.getElementById('pd'+i).classList.toggle('filled',i<v.length);};
@@ -744,7 +753,7 @@ window.renderProps=function(){
     const st=(p.status||'Active').replace(/\s/g,'');
     const stg=(p.stage||'').replace(/\s/g,'');
     const img=p.image?p.image.trim():'';
-    const bannerStyle=img?'background:url('+JSON.stringify(img)+') center/cover no-repeat':'';
+    const bannerStyle=img?imgBg(img):'';
     const amenChips=p.amenities?p.amenities.split(',').slice(0,3).map(a=>'<span style="font-size:9px;background:var(--bg4);border-radius:4px;padding:2px 5px;color:var(--text2)">'+a.trim()+'</span>').join(''):'';
     return'<div class="prop-card" onclick="openPropDet(\''+p.id+'\')">'+
       '<div class="prop-banner"'+(bannerStyle?' style="'+bannerStyle+'"':'')+'>'+
@@ -777,7 +786,7 @@ window.openPropDet=function(id){
   document.getElementById('p-title').textContent=p.name;
   document.getElementById('p-body').innerHTML=
     (p.image&&p.image.trim()
-      ?'<div style="width:calc(100% + 40px);margin:-4px -20px 16px;height:200px;background:url('+JSON.stringify(p.image)+') center/cover no-repeat;border-radius:12px 12px 0 0;position:relative"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(15,15,26,.7) 0%,transparent 60%);border-radius:12px 12px 0 0"></div></div>'
+      ?'<div style="width:calc(100% + 40px);margin:-4px -20px 16px;height:200px;'+imgBg(p.image)+';border-radius:12px 12px 0 0;position:relative"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(15,15,26,.7) 0%,transparent 60%);border-radius:12px 12px 0 0"></div></div>'
       :'<div class="pd-hero">'+icon+'</div>'
     )+
     '<div class="pd-name">'+p.name+'</div>'+
